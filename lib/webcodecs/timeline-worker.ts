@@ -74,7 +74,11 @@ class ClipDecoder {
   private disposed = false;
   private lastOutputIndex = -1;
   private queueSize = 0;
-  private readonly MAX_QUEUE = 12;
+  private readonly MAX_QUEUE = 4;
+  private readonly LOOKAHEAD = 20;
+  private readonly LOOKBEHIND = 6;
+  private target = 0;
+  private direction = 1;
   private readyFired = false;
   /** Called when a frame finishes decoding. Used to trigger redraws when
    *  a decode completes after the last drawFrame (stale-frame race). */
@@ -100,6 +104,7 @@ class ClipDecoder {
         this.cache.set(idx, frame);
         this.lastOutputIndex = idx;
         this.onDecoded?.(idx);
+        this.pump();
         if (!this.readyFired) {
           this.readyFired = true;
           this.onFirstFrame?.();
@@ -162,56 +167,49 @@ class ClipDecoder {
     this.decoder.configure(this.decoderConfig);
   }
 
-  /**
-   * Decode a specific frame by index with directional prefetch.
-   * Skips backpressure when decoder queue is full.
-   */
-  decodeFrame(
-    frameIndex: number,
-    prefetchRadius: number,
-    scrollDirection: number
-  ): void {
-    if (!this.parsed || this.disposed) return;
+  /** Move the playhead. Decoding continues ahead of it until the window is full. */
+  request(frameIndex: number, direction: number): void {
+    this.target = frameIndex;
+    if (direction !== 0) this.direction = direction;
+    this.pump();
+  }
 
-    const totalFrames = this.parsed.frameIndex.length;
-    if (frameIndex < 0 || frameIndex >= totalFrames) return;
-
-    // Build decode list: target first, then neighbors biased toward scroll direction
-    const indices: number[] = [frameIndex];
-
-    // Forward prefetch is prioritized when scrolling down
-    for (let d = 1; d <= prefetchRadius; d++) {
-      if (scrollDirection >= 0) {
-        // Scrolling down: prioritize frames ahead
-        if (frameIndex + d < totalFrames) indices.push(frameIndex + d);
-        if (frameIndex - d >= 0) indices.push(frameIndex - d);
-      } else {
-        // Scrolling up: prioritize frames behind
-        if (frameIndex - d >= 0) indices.push(frameIndex - d);
-        if (frameIndex + d < totalFrames) indices.push(frameIndex + d);
-      }
+  /** Closest missing frame: the target, then ahead of it, then behind it. */
+  private nextWanted(): number {
+    const total = this.parsed!.frameIndex.length;
+    const wanted = (i: number) =>
+      i >= 0 && i < total && !this.cache.has(i) && !this.cache.isDecoding(i);
+    for (let d = 0; d <= this.LOOKAHEAD; d++) {
+      if (wanted(this.target + d * this.direction)) return this.target + d * this.direction;
     }
+    for (let d = 1; d <= this.LOOKBEHIND; d++) {
+      if (wanted(this.target - d * this.direction)) return this.target - d * this.direction;
+    }
+    return -1;
+  }
 
-    for (const idx of indices) {
-      // Backpressure: don't queue more than MAX_QUEUE frames
-      if (this.queueSize >= this.MAX_QUEUE) break;
-      if (this.cache.has(idx) || this.cache.isDecoding(idx)) continue;
-
-      const frameInfo = this.parsed.frameIndex[idx];
+  /** Keep only a few frames in flight so a new target is never stuck behind old work. */
+  private pump(): void {
+    if (!this.parsed || this.disposed) return;
+    while (this.queueSize < this.MAX_QUEUE) {
+      const idx = this.nextWanted();
+      if (idx < 0) return;
+      const info = this.parsed.frameIndex[idx];
       this.cache.markDecoding(idx);
       this.queueSize++;
-
       try {
-        const chunk = new EncodedVideoChunk({
-          type: "key", // all-intra
-          timestamp: frameInfo.timestamp,
-          duration: frameInfo.duration,
-          data: frameInfo.data,
-        });
-        this.ensureDecoder().decode(chunk);
+        this.ensureDecoder().decode(
+          new EncodedVideoChunk({
+            type: "key", // all-intra
+            timestamp: info.timestamp,
+            duration: info.duration,
+            data: info.data,
+          })
+        );
       } catch (e) {
         console.warn("Decode failed for frame", idx, e);
         this.queueSize = Math.max(0, this.queueSize - 1);
+        return;
       }
     }
   }
@@ -364,23 +362,14 @@ function drawFrame(virtualTime: number): void {
     );
     const maxIdx0 = clip0.parsed.frameIndex.length - 1;
     const frameIdx0 = Math.min(Math.round(localTime0 * clip0.parsed.frameRate), maxIdx0);
-    const frame0 = clip0.cache.get(frameIdx0);
-    if (frame0) {
+    clip0.request(frameIdx0, direction);
+    const shown0 = clip0.cache.nearest(frameIdx0);
+    if (shown0 >= 0) {
       ctx.globalAlpha = cf.opacity0;
-      drawFrameToCanvas(ctx, frame0, canvasW, canvasH);
-      lastDrawnIdx[0] = frameIdx0;
-    } else if (lastDrawnIdx[0] >= 0) {
-      // Hold last valid frame instead of showing blank
-      const lastFrame0 = clip0.cache.get(lastDrawnIdx[0]);
-      if (lastFrame0) {
-        ctx.globalAlpha = cf.opacity0;
-        drawFrameToCanvas(ctx, lastFrame0, canvasW, canvasH);
-      }
-      // Request decode for the missing frame
-      clip0.decodeFrame(frameIdx0, 3, direction);
-    } else {
-      clip0.decodeFrame(frameIdx0, 6, direction);
+      drawFrameToCanvas(ctx, clip0.cache.get(shown0)!, canvasW, canvasH);
+      lastDrawnIdx[0] = shown0;
     }
+    clip0.cache.evict(frameIdx0);
   }
 
   // Clip 1 (only once it's configured/drawable)
@@ -392,28 +381,20 @@ function drawFrame(virtualTime: number): void {
     );
     const maxIdx1 = clip1.parsed.frameIndex.length - 1;
     const frameIdx1 = Math.min(Math.round(localTime1 * clip1.parsed.frameRate), maxIdx1);
-    const frame1 = clip1.cache.get(frameIdx1);
-    if (frame1) {
+    clip1.request(frameIdx1, direction);
+    const shown1 = clip1.cache.nearest(frameIdx1);
+    if (shown1 >= 0) {
       ctx.globalAlpha = cf.opacity1;
-      drawFrameToCanvas(ctx, frame1, canvasW, canvasH);
-      lastDrawnIdx[1] = frameIdx1;
-    } else if (lastDrawnIdx[1] >= 0) {
-      const lastFrame1 = clip1.cache.get(lastDrawnIdx[1]);
-      if (lastFrame1) {
-        ctx.globalAlpha = cf.opacity1;
-        drawFrameToCanvas(ctx, lastFrame1, canvasW, canvasH);
-      }
-      clip1.decodeFrame(frameIdx1, 3, direction);
-    } else {
-      clip1.decodeFrame(frameIdx1, 6, direction);
+      drawFrameToCanvas(ctx, clip1.cache.get(shown1)!, canvasW, canvasH);
+      lastDrawnIdx[1] = shown1;
     }
+    clip1.cache.evict(frameIdx1);
+  } else if (clip1?.parsed && virtualTime > clips[1].start - 2 && virtualTime < clips[1].start) {
+    // Warm up the second clip before the handoff.
+    clip1.request(0, 1);
   }
 
   ctx.globalAlpha = 1;
-
-  // Evict distant frames
-  clip0.cache.evict(lastDrawnIdx[0]);
-  if (bothReady && clip1) clip1.cache.evict(lastDrawnIdx[1]);
 }
 
 function renderLoop(): void {
@@ -490,7 +471,7 @@ async function handleInit(msg: InitMessage): Promise<void> {
       self.postMessage({ type: "ready", index: 0 });
     };
     // Pre-decode frame 0 (direction = down) so the first paint is instant.
-    decoder0.decodeFrame(0, 3, 1);
+    decoder0.request(0, 1);
 
     // ── Clip 1: prepare in the background ──
     // Not awaited by anything that blocks the first paint. Once configured
@@ -503,7 +484,7 @@ async function handleInit(msg: InitMessage): Promise<void> {
     decoder1.onFirstFrame = () => {
       self.postMessage({ type: "ready", index: 1 });
     };
-    decoder1.decodeFrame(0, 3, 1);
+    decoder1.request(0, 1);
   } catch (e) {
     self.postMessage({
       type: "error",

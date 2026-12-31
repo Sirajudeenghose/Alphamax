@@ -480,5 +480,7 @@ export function buildDecoderConfig(parsed: ParsedMp4): VideoDecoderConfig {
     codedWidth: width,
     codedHeight: height,
     description: desc,
+    // Without this the decoder can hold back the newest frame until more input arrives.
+    optimizeForLatency: true,
   };
 }

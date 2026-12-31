@@ -23,6 +23,15 @@ export class FrameCache {
     return this.cache.get(index) ?? null;
   }
 
+  /** Index of the decoded frame closest to `index`, or -1 if none. */
+  nearest(index: number): number {
+    let best = -1;
+    for (const i of this.cache.keys()) {
+      if (best < 0 || Math.abs(i - index) < Math.abs(best - index)) best = i;
+    }
+    return best;
+  }
+
   has(index: number): boolean {
     return this.cache.has(index);
   }

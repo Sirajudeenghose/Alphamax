@@ -182,16 +182,17 @@ export function useCinematicTimeline({
       }
     };
 
+    // A wheel notch moves the scroll position in one step. Ease the playhead
+    // towards it so the frames in between are shown. Touch keeps 1:1 tracking.
+    const isTouch = "ontouchstart" in window;
+    const playhead = { time: 0 };
+    let glide: ((time: number) => void) | undefined;
+
     const bind = () => {
       if (cancelled) return;
 
-      trigger = ScrollTrigger.create({
-        trigger: wrapper,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: true,
-        onUpdate: (self) => {
-          const virtualTime = self.progress * totalDuration;
+      const render = () => {
+          const virtualTime = playhead.time;
 
           // --- video clips: scrub + crossfade at the handoff ---
           if (onFrameRequest) {
@@ -260,6 +261,29 @@ export function useCinematicTimeline({
               pointerEvents: opacity > 0.6 ? "auto" : "none",
             });
           });
+      };
+
+      if (!isTouch) {
+        glide = gsap.quickTo(playhead, "time", {
+          duration: 0.45,
+          ease: "power3",
+          onUpdate: render,
+        });
+      }
+
+      trigger = ScrollTrigger.create({
+        trigger: wrapper,
+        start: "top top",
+        end: "bottom bottom",
+        scrub: true,
+        onUpdate: (self) => {
+          const time = self.progress * totalDuration;
+          if (glide) {
+            glide(time);
+          } else {
+            playhead.time = time;
+            render();
+          }
         },
       });
     };
@@ -274,6 +298,7 @@ export function useCinematicTimeline({
       cancelled = true;
       if (rafId) cancelAnimationFrame(rafId);
       trigger?.kill();
+      gsap.killTweensOf(playhead);
       ScrollTrigger.getAll().forEach((s) => {
         if (s.trigger === wrapper) s.kill();
       });
