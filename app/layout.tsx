@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Alphamax | Where Every Moment Becomes a Masterpiece",
+  title: "Alphamax | Dance & Event Management in Kanchipuram",
   description:
-    "A premium wedding venue where timeless elegance meets natural beauty. Discover Alphamax.",
+    "Alphamax (@alphamax_company) — A-to-Z wedding & corporate event management, dance choreography, grand entries, DJ, and candid photography in Kanchipuram and across Tamil Nadu.",
 };
 
 export default function RootLayout({

@@ -154,7 +154,7 @@ export function HeroSection() {
             ref={subtitleRef}
             className="mb-5 max-w-xs text-xs font-light uppercase tracking-[0.2em] text-white/70 sm:max-w-none sm:tracking-[0.3em] sm:text-sm"
           >
-            Where Every Moment Becomes a Masterpiece
+            Dance &amp; Event Management · Kanchipuram
           </p>
           <h1
             ref={titleRef}
@@ -171,7 +171,7 @@ export function HeroSection() {
               href="#services"
               className={`${ctaBase} bg-white text-neutral-950 hover:bg-white/80`}
             >
-              Explore the Venue
+              Our Services
             </a>
             <a
               href="#contact"

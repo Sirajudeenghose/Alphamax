@@ -1,14 +1,14 @@
 import {
-  Trees,
-  HeartHandshake,
+  Sparkles,
+  Music,
+  Camera,
   Building2,
-  Palette,
   MessageCircle,
   Users,
   CalendarCheck,
   WandSparkles,
   ShieldCheck,
-  Quote,
+  Film,
   ArrowRight,
   ChevronDown,
   type LucideIcon,
@@ -22,10 +22,10 @@ export type TimelineSlideType =
   | "cta";
 
 const STATS = [
-  { value: "120", label: "Acres of Estate" },
-  { value: "500+", label: "Celebrations Hosted" },
-  { value: "20", label: "Years of Craft" },
-  { value: "40", label: "Countries Represented" },
+  { value: "3.3K+", label: "Instagram Followers" },
+  { value: "98+", label: "Posts & Reels" },
+  { value: "39K+", label: "Likes on Top Reel" },
+  { value: "All TN", label: "Service Coverage" },
 ];
 
 const SERVICES: {
@@ -34,28 +34,28 @@ const SERVICES: {
   description: string;
 }[] = [
   {
-    icon: Trees,
-    title: "The Estate",
+    icon: Sparkles,
+    title: "A-to-Z Wedding Events",
     description:
-      "Heritage halls, lakeside lawns and 120 acres of manicured grounds.",
+      "Complete wedding planning, décor, bride & groom grand entries, and sparkler, fog & snow effects.",
   },
   {
-    icon: HeartHandshake,
-    title: "Weddings & Celebrations",
+    icon: Music,
+    title: "Dance & Choreography",
     description:
-      "From intimate garden ceremonies to multi-day destination celebrations.",
+      "Welcome dances, couple choreography, stage performances, and crowd-stopping flashmobs.",
+  },
+  {
+    icon: Camera,
+    title: "Photo & Cinematography",
+    description:
+      "Candid wedding coverage and cinematic outdoor pre-wedding films directed by Abdul Subhan.",
   },
   {
     icon: Building2,
-    title: "Corporate & Social",
+    title: "Corporate & DJ Events",
     description:
-      "Launches, galas and conferences, delivered with the same precision.",
-  },
-  {
-    icon: Palette,
-    title: "Décor, Dining & Design",
-    description:
-      "In-house floral, styling and culinary teams who build your vision.",
+      "Elite DJ systems, corporate celebrations, Pongal festivals, and cultural shows across Tamil Nadu.",
   },
 ];
 
@@ -66,89 +66,89 @@ const STEPS: {
 }[] = [
   {
     icon: MessageCircle,
-    title: "Consultation",
-    description: "A conversation about your vision, dates and guest list.",
+    title: "Enquiry",
+    description: "Call 9025161757 or DM @alphamax_company with your date and event.",
   },
   {
     icon: Users,
-    title: "Communication",
-    description: "One dedicated coordinator, one line of contact.",
+    title: "Consultation",
+    description: "Plan your wedding, corporate show, or package directly with our team.",
   },
   {
     icon: CalendarCheck,
     title: "Planning",
-    description: "Venues, vendors, timelines — choreographed to the minute.",
+    description: "Entries, décor, DJ, photography, and timelines mapped out end to end.",
   },
   {
     icon: WandSparkles,
-    title: "Personalization",
-    description: "Every detail tailored, from palette to final dance.",
+    title: "Rehearsals",
+    description: "Custom couple and welcome dance choreography built around your style.",
   },
   {
     icon: ShieldCheck,
-    title: "Quality Assurance",
-    description: "Rehearsals and oversight until the last guest leaves.",
+    title: "Show Day",
+    description: "On-ground execution across Kanchipuram and anywhere in Tamil Nadu.",
   },
 ];
 
-const PRESS = [
-  "Vogue Weddings",
-  "Harper's Bazaar",
-  "Brides",
-  "Martha Stewart Weddings",
+const HIGHLIGHTS = [
+  "Salcomp Pongal Festival",
+  "Babu Cinemas Flashmob",
+  "Pondicherry Weddings",
+  "Sri Lankan Weddings",
 ];
 
-const TESTIMONIALS = [
+const FEATURED_WORK = [
   {
-    quote:
-      "Alphamax turned our two-day celebration into something out of a film.",
-    name: "Ananya & Rohan",
-    detail: "Wedding · 480 guests",
+    summary:
+      "Candid wedding moments and a cinematic beach pre-wedding shoot crafted by Team Alphamax.",
+    name: "Iyyanar & Kamali",
+    detail: "Pondicherry · Pre-Wedding & Candid",
   },
   {
-    quote:
-      "Our annual gala ran with a precision we have never seen from a venue team.",
-    name: "Priya Menon",
-    detail: "VP Marketing, Meridian Tech",
+    summary:
+      "A love tale — outdoor pre-wedding film directed by Abdul Subhan (@subhan_iam_) with @world_of_jcr.",
+    name: "Arun & Keerthana",
+    detail: "Kanchipuram · Pre-Wedding Film",
   },
   {
-    quote:
-      "From first consultation to final farewell — one team, one vision.",
-    name: "James & Sarah Whitfield",
-    detail: "Destination Wedding",
+    summary:
+      "Full candid wedding photography and videography coverage captured by Team Alphamax.",
+    name: "Revathi & Manoj",
+    detail: "Tamil Nadu · Wedding Coverage",
   },
 ];
 
 const FAQS = [
   {
-    question: "How far in advance should we book?",
+    question: "Where does Alphamax operate?",
     answer:
-      "We recommend 9–12 months for weekend dates, and up to 18 months for peak-season Saturdays.",
+      "We are based in Kanchipuram, Tamil Nadu, and take bookings across all of Tamil Nadu as well as nearby destinations like Pondicherry.",
   },
   {
-    question: "What is the maximum event size?",
+    question: "What services do you provide?",
     answer:
-      "The estate hosts from 50 to 1,500 guests — intimate ceremonies to multi-day celebrations.",
+      "A-to-Z wedding and corporate event management — welcome & couple dance choreography, grand entries, elite DJ systems, special effects, décor, and candid & pre-wedding shoots.",
   },
   {
-    question: "What does the venue provide?",
+    question: "Do you offer wedding packages?",
     answer:
-      "In-house teams cover décor, floral, lighting, dining and coordination; external vendors are welcome.",
+      "Yes, we offer combo and budget-friendly wedding packages (our reels have featured tiers including the 50K Gold Package). Contact us for current inclusions and pricing.",
   },
   {
-    question: "Do you offer planning, or just the venue?",
+    question: "Do you handle corporate & festival events?",
     answer:
-      "Both — choose venue-only, full planning, or anything in between.",
+      "Yes — from corporate festival celebrations like Salcomp's Pongal event to flashmobs at Babu Cinemas and cultural stage shows.",
   },
   {
-    question: "What is the pricing range?",
+    question: "Who leads the team?",
     answer:
-      "Packages are tailored to season, scale and scope; we share a range after a short conversation.",
+      "Alphamax is led by C.E.O and choreographer Abdul Subhan (@subhan_iam_) alongside our dedicated dance, DJ, and production crew.",
   },
   {
-    question: "What happens after I inquire?",
+    question: "How do we book a date?",
     answer:
-      "A coordinator responds within 24 hours with availability and next steps.",
+      "Call +91 90251 61757 or send a DM to @alphamax_company on Instagram to check date availability and confirm your slot.",
   },
 ];
 
@@ -176,7 +176,7 @@ export function ServicesSlide({ isMobile }: { isMobile?: boolean }) {
   const card = isMobile ? cardClass : cardDesktopClass;
   return (
     <div className="mx-auto max-w-5xl">
-      <Headline eyebrow="What We Offer" title="One Estate, Every Detail" />
+      <Headline eyebrow="What We Do" title="Corporate & Wedding Events, A to Z" />
       <div className="mx-auto mb-8 grid max-w-3xl grid-cols-2 gap-y-4 border-y border-white/10 py-4 sm:gap-y-6 sm:py-6 md:grid-cols-4">
         {STATS.map((stat) => (
           <div key={stat.label} className="text-center">
@@ -216,7 +216,7 @@ export function ServicesSlide({ isMobile }: { isMobile?: boolean }) {
 export function ProcessSlide() {
   return (
     <div className="mx-auto max-w-5xl">
-      <Headline eyebrow="Our Process" title="From First Call to Final Farewell" />
+      <Headline eyebrow="How We Work" title="From First Call to Grand Entry" />
       <div className="grid gap-6 sm:gap-8 md:grid-cols-5 md:gap-4">
         {STEPS.map((step, i) => {
           const Icon = step.icon;
@@ -257,13 +257,13 @@ export function TestimonialsSlide({ isMobile }: { isMobile?: boolean }) {
   const card = isMobile ? cardClass : cardDesktopClass;
   return (
     <div className="mx-auto max-w-5xl">
-      <Headline eyebrow="Kind Words" title="Stories Our Guests Tell" />
+      <Headline eyebrow="Recent Work & Reels" title="Moments Across Tamil Nadu" />
       <div className="mx-auto mb-8 max-w-3xl border-y border-white/10 py-4 text-center sm:mb-10 sm:py-5">
         <p className="mb-3 text-[10px] font-light uppercase tracking-[0.3em] text-neutral-400 sm:text-[11px]">
-          As Featured In
+          Featured Events
         </p>
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 sm:gap-x-8 sm:gap-y-3">
-          {PRESS.map((name) => (
+          {HIGHLIGHTS.map((name) => (
             <span
               key={name}
               className="text-[10px] font-light uppercase tracking-[0.2em] text-white/40 sm:text-xs"
@@ -274,23 +274,34 @@ export function TestimonialsSlide({ isMobile }: { isMobile?: boolean }) {
         </div>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
-        {TESTIMONIALS.map((t) => (
-          <figure key={t.name} className={`${card} flex flex-col p-5 sm:p-6`}>
-            <Quote className="mb-4 h-4 w-4 text-amber-400/70" aria-hidden="true" />
-            <blockquote className="flex-1 text-xs font-light leading-relaxed text-neutral-200 sm:text-sm">
-              “{t.quote}”
-            </blockquote>
+        {FEATURED_WORK.map((item) => (
+          <figure key={item.name} className={`${card} flex flex-col p-5 sm:p-6`}>
+            <Film className="mb-4 h-4 w-4 text-amber-400/70" aria-hidden="true" />
+            <p className="flex-1 text-xs font-light leading-relaxed text-neutral-200 sm:text-sm">
+              {item.summary}
+            </p>
             <figcaption className="mt-5 sm:mt-6">
               <p className="text-sm font-light tracking-wide text-white">
-                {t.name}
+                {item.name}
               </p>
               <p className="mt-1 text-[10px] font-light uppercase tracking-[0.2em] text-neutral-400 sm:text-[11px]">
-                {t.detail}
+                {item.detail}
               </p>
             </figcaption>
           </figure>
         ))}
       </div>
+      <p className="mt-5 text-center text-[11px] font-light tracking-wide text-neutral-300 sm:text-xs">
+        Watch video client reviews on{" "}
+        <a
+          href="https://www.instagram.com/alphamax_company/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-amber-300/90 underline underline-offset-4 transition-colors hover:text-amber-200"
+        >
+          @alphamax_company
+        </a>
+      </p>
     </div>
   );
 }
@@ -327,19 +338,19 @@ export function FaqSlide({ isMobile }: { isMobile?: boolean }) {
 export function CtaSlide() {
   return (
     <div className="mx-auto max-w-3xl text-center">
-      <p className={eyebrowClass}>Limited Peak-Season Dates Remain</p>
+      <p className={eyebrowClass}>Bookings Open All Over Tamil Nadu</p>
       <h3 className="mb-5 text-2xl font-light tracking-tight text-white sm:mb-6 sm:text-3xl md:text-4xl lg:text-5xl">
-        The Date Is Yours to Imagine
+        Let&apos;s Make Your Event Unforgettable
       </h3>
       <p className="mb-8 text-sm font-light text-neutral-200 sm:mb-10 sm:text-lg">
-        Tell us about the day you have in mind — we will show you the
-        possibilities.
+        Weddings, grand entries, choreography, DJ, or corporate shows — reach
+        out to lock in your date.
       </p>
       <a
         href="#contact"
         className="group inline-flex items-center gap-3 bg-white px-8 py-4 text-xs font-medium uppercase tracking-[0.3em] text-neutral-950 transition-colors duration-300 hover:bg-white/85 sm:px-10"
       >
-        Enquire Now
+        Book Your Slot
         <ArrowRight
           className="h-4 w-4 transition-transform group-hover:translate-x-1"
           aria-hidden="true"
