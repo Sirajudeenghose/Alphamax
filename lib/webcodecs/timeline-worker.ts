@@ -27,7 +27,8 @@
  *   — a slow clip 1 never delays the first cinematic frame.
  */
 
-import { parseMp4, buildDecoderConfig, type ParsedMp4 } from "./mp4-parser";
+import { buildDecoderConfig, type ParsedMp4 } from "./mp4-parser";
+import { loadProgressive } from "./progressive-mp4";
 import { FrameCache, computeAdaptiveCacheSize } from "./frame-cache";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -91,8 +92,8 @@ class ClipDecoder {
     this.cache = new FrameCache(cacheSize);
   }
 
-  async init(arrayBuffer: ArrayBuffer): Promise<void> {
-    this.parsed = parseMp4(arrayBuffer);
+  init(parsed: ParsedMp4): void {
+    this.parsed = parsed;
     this.decoderConfig = buildDecoderConfig(this.parsed);
   }
 
@@ -167,6 +168,10 @@ class ClipDecoder {
     this.decoder.configure(this.decoderConfig);
   }
 
+  get wantedFrame(): number {
+    return this.target;
+  }
+
   /** Move the playhead. Decoding continues ahead of it until the window is full. */
   request(frameIndex: number, direction: number): void {
     this.target = frameIndex;
@@ -178,7 +183,11 @@ class ClipDecoder {
   private nextWanted(): number {
     const total = this.parsed!.frameIndex.length;
     const wanted = (i: number) =>
-      i >= 0 && i < total && !this.cache.has(i) && !this.cache.isDecoding(i);
+      i >= 0 &&
+      i < total &&
+      this.parsed!.frameIndex[i].data.length > 0 && // downloaded
+      !this.cache.has(i) &&
+      !this.cache.isDecoding(i);
     for (let d = 0; d <= this.LOOKAHEAD; d++) {
       if (wanted(this.target + d * this.direction)) return this.target + d * this.direction;
     }
@@ -189,7 +198,7 @@ class ClipDecoder {
   }
 
   /** Keep only a few frames in flight so a new target is never stuck behind old work. */
-  private pump(): void {
+  pump(): void {
     if (!this.parsed || this.disposed) return;
     while (this.queueSize < this.MAX_QUEUE) {
       const idx = this.nextWanted();
@@ -460,17 +469,22 @@ async function handleInit(msg: InitMessage): Promise<void> {
   }
 }
 
-/** Fetch, parse and decode the first frame of one clip. */
+/** Download one clip progressively; it is drawable from its first frame. */
 async function loadClip(index: number): Promise<void> {
   const decoder = decoders[index];
-  const res = await fetch(clips[index].src, { cache: "force-cache" });
-  if (!res.ok) throw new Error(`Failed to fetch ${clips[index].src}`);
-  await decoder.init(await res.arrayBuffer());
   decoder.onDecoded = () => scheduleRedraw();
   decoder.onFirstFrame = () => {
     self.postMessage({ type: "ready", index });
   };
-  decoder.request(0, 1);
+  await loadProgressive(
+    clips[index].src,
+    () => decoder.wantedFrame,
+    (parsed) => decoder.init(parsed),
+    () => {
+      decoder.pump();
+      scheduleRedraw();
+    }
+  );
 }
 
 function reportError(e: unknown): void {
