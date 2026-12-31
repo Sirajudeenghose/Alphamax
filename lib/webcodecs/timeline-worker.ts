@@ -315,6 +315,9 @@ let canvasH = 0;
 let decoders: ClipDecoder[] = [];
 let clips: ClipSource[] = [];
 let crossfadeWindow = 0.4;
+let secondClipStarted = false;
+/** Virtual seconds; the handoff itself is at 10. */
+const SECOND_CLIP_AT = 3;
 
 // Latest virtualTime (coalesced — only the latest matters)
 let pendingTime: number | null = null;
@@ -449,52 +452,41 @@ async function handleInit(msg: InitMessage): Promise<void> {
   const cacheSize = computeAdaptiveCacheSize(msg.isMobile);
 
   try {
-    // Kick off both fetches in parallel up front. Fetching is parallel and
-    // cheap to start, but we do NOT await clip 1 before making clip 0
-    // drawable — a slow clip 1 must never delay the first cinematic frame.
-    const fetches = clips.map(async (clip) => {
-      const res = await fetch(clip.src, { cache: "force-cache" });
-      if (!res.ok) throw new Error(`Failed to fetch ${clip.src}`);
-      return res.arrayBuffer();
-    });
-
     decoders = [new ClipDecoder(cacheSize), new ClipDecoder(cacheSize)];
-
-    // ── Clip 0: become drawable as early as possible ──
-    // Parse + configure + decode frame 0. The moment frame 0 lands, post
-    // `ready` for clip 0 so the main thread flips webcodecsActive and the
-    // canvas takes over with a real first frame already painted.
-    const decoder0 = decoders[0];
-    await decoder0.init(await fetches[0]);
-    decoder0.onDecoded = () => scheduleRedraw();
-    decoder0.onFirstFrame = () => {
-      self.postMessage({ type: "ready", index: 0 });
-    };
-    // Pre-decode frame 0 (direction = down) so the first paint is instant.
-    decoder0.request(0, 1);
-
-    // ── Clip 1: prepare in the background ──
-    // Not awaited by anything that blocks the first paint. Once configured
-    // and its first frame is decoded, clip 1 becomes drawable and the shared
-    // crossfade kicks in. Failure here still drops to the <video> floor
-    // (caught below), since clip 1 covers the back half of the timeline.
-    const decoder1 = decoders[1];
-    await decoder1.init(await fetches[1]);
-    decoder1.onDecoded = () => scheduleRedraw();
-    decoder1.onFirstFrame = () => {
-      self.postMessage({ type: "ready", index: 1 });
-    };
-    decoder1.request(0, 1);
+    secondClipStarted = false;
+    await loadClip(0);
   } catch (e) {
-    self.postMessage({
-      type: "error",
-      message: e instanceof Error ? e.message : "Unknown init error",
-    });
+    reportError(e);
   }
+}
+
+/** Fetch, parse and decode the first frame of one clip. */
+async function loadClip(index: number): Promise<void> {
+  const decoder = decoders[index];
+  const res = await fetch(clips[index].src, { cache: "force-cache" });
+  if (!res.ok) throw new Error(`Failed to fetch ${clips[index].src}`);
+  await decoder.init(await res.arrayBuffer());
+  decoder.onDecoded = () => scheduleRedraw();
+  decoder.onFirstFrame = () => {
+    self.postMessage({ type: "ready", index });
+  };
+  decoder.request(0, 1);
+}
+
+function reportError(e: unknown): void {
+  self.postMessage({
+    type: "error",
+    message: e instanceof Error ? e.message : "Unknown init error",
+  });
 }
 
 function handleSeek(virtualTime: number): void {
   if (decoders.length === 0) return;
+  // The second clip is downloaded only once the visitor is on the way to it.
+  if (!secondClipStarted && virtualTime >= SECOND_CLIP_AT) {
+    secondClipStarted = true;
+    loadClip(1).catch(reportError);
+  }
   // Direction tracking is used inside drawFrame for prefetch biasing
   requestRender(virtualTime);
 }
@@ -506,10 +498,8 @@ function handleResize(width: number, height: number): void {
     canvas.width = width;
     canvas.height = height;
   }
-  // Re-draw at current playhead after resize (guard only on pendingTime).
-  if (pendingTime !== null) {
-    drawFrame(pendingTime);
-  }
+  // Resizing clears the canvas, so draw the current frame again.
+  drawFrame(pendingTime ?? lastVirtualTime);
 }
 
 function handleDestroy(): void {

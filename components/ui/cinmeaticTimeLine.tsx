@@ -83,14 +83,14 @@ export function CinematicTimeline() {
   // WebCodecs path: fetches MP4s, decodes via VideoDecoder, renders to canvas.
   // Falls back to <video> elements when WebCodecs is unavailable or fails.
   const {
-    canvasRef,
+    stageRef,
     ready: webcodecsReady,
     requestFrame,
     failed: webcodecsFailed,
   } = useWebCodecsTimeline({
     clips,
-    reduced,
-    isMobile,
+    enabled: isMobile !== null && reduced === false,
+    isMobile: isMobile === true,
   });
 
   // WebCodecs is active only when ready AND not failed.
@@ -103,15 +103,18 @@ export function CinematicTimeline() {
     clips,
     slides: SLIDES,
     slideElsRef,
-    reduced,
+    reduced: reduced === true,
     // Mobile decoders can't keep up with the same seek frequency desktop
     // handles fine — widening the dedup threshold cuts redundant seeks
     // without a perceptible loss of scrub precision.
     seekThreshold: isMobile ? 0.08 : 0.02,
     // When WebCodecs canvas is ready, delegate frame rendering to it.
     // Video elements are hidden; only slide animations run in the hook.
-    onFrameRequest: webcodecsActive ? requestFrame : undefined,
+    onFrameRequest: webcodecsFailed ? undefined : requestFrame,
   });
+
+  const fallbackSrc = (i: number) =>
+    webcodecsFailed && isMobile !== null ? clips[i].src : undefined;
 
   if (reduced) {
     // Accessible, non-scroll-jacked fallback: plain stacked sections, each
@@ -126,7 +129,7 @@ export function CinematicTimeline() {
           >
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/50" />
             <div className="relative z-10 flex w-full justify-center">
-              <TimelineSlideContent type={slide.type} isMobile={isMobile} />
+              <TimelineSlideContent type={slide.type} isMobile={isMobile === true} />
             </div>
           </section>
         ))}
@@ -143,26 +146,35 @@ export function CinematicTimeline() {
       {/* Pinned stage — CSS sticky pins this to the viewport for the whole
           wrapper height above; only video/canvas + slide transforms change. */}
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-neutral-950 supports-[height:100dvh]:h-dvh">
-        {/* Video elements — visible during fallback init, hidden once WebCodecs canvas takes over.
-            `poster` gives an instant first-/frame visual even before the first byte of the
-            (large, all-intra) clip decodes, so the stage is never blank while loading. */}
+        {/* Still frame until the first video frame is ready. The browser picks
+            the crop itself, so this is right even before JavaScript runs. */}
+        <picture>
+          <source media="(max-width: 767px)" srcSet="/images/timeline-clip1-poster-mobile.jpg" />
+          <img
+            src="/images/timeline-clip1-poster.jpg"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </picture>
+
+        {/* Fallback only: these get a source when WebCodecs can't be used, so
+            other devices never download the clips twice. */}
         <video
           ref={video1Ref}
           className="absolute inset-0 h-full w-full object-cover will-change-[opacity]"
-          src={clips[0].src}
-          poster={isMobile ? "/images/timeline-clip1-poster-mobile.jpg" : "/images/timeline-clip1-poster.jpg"}
+          src={fallbackSrc(0)}
           muted
           playsInline
           preload="auto"
           disablePictureInPicture
           tabIndex={-1}
           aria-hidden="true"
-          style={{ opacity: webcodecsActive ? 0 : 1 }}
+          style={{ opacity: 0 }}
         />
         <video
           ref={video2Ref}
           className="absolute inset-0 h-full w-full object-cover will-change-[opacity]"
-          src={clips[1].src}
+          src={fallbackSrc(1)}
           muted
           playsInline
           preload="auto"
@@ -172,10 +184,9 @@ export function CinematicTimeline() {
           style={{ opacity: 0 }}
         />
 
-        {/* WebCodecs canvas — covers the full stage; gradient sits above it */}
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0 h-full w-full"
+        <div
+          ref={stageRef}
+          className="absolute inset-0"
           style={{ opacity: webcodecsActive ? 1 : 0 }}
           aria-hidden="true"
         />
@@ -193,7 +204,7 @@ export function CinematicTimeline() {
             style={{ opacity: i === 0 ? 1 : 0 }}
           >
             <div className="m-auto w-full">
-              <TimelineSlideContent type={slide.type} isMobile={isMobile} />
+              <TimelineSlideContent type={slide.type} isMobile={isMobile === true} />
             </div>
           </div>
         ))}

@@ -8,11 +8,13 @@ import {
   CalendarCheck,
   WandSparkles,
   ShieldCheck,
-  Film,
   ArrowRight,
   ChevronDown,
   type LucideIcon,
 } from "lucide-react";
+import Link from "next/link";
+import { ClientVideoCards } from "@/components/ui/ClientVideoCards";
+import { FEATURED_CLIENTS } from "@/lib/clients";
 
 export type TimelineSlideType =
   | "services"
@@ -96,27 +98,6 @@ const HIGHLIGHTS = [
   "Babu Cinemas Flashmob",
   "Pondicherry Weddings",
   "Sri Lankan Weddings",
-];
-
-const FEATURED_WORK = [
-  {
-    summary:
-      "Candid wedding moments and a cinematic beach pre-wedding shoot crafted by Team Alphamax.",
-    name: "Iyyanar & Kamali",
-    detail: "Pondicherry · Pre-Wedding & Candid",
-  },
-  {
-    summary:
-      "A love tale — outdoor pre-wedding film directed by Abdul Subhan (@subhan_iam_) with @world_of_jcr.",
-    name: "Arun & Keerthana",
-    detail: "Kanchipuram · Pre-Wedding Film",
-  },
-  {
-    summary:
-      "Full candid wedding photography and videography coverage captured by Team Alphamax.",
-    name: "Revathi & Manoj",
-    detail: "Tamil Nadu · Wedding Coverage",
-  },
 ];
 
 const FAQS = [
@@ -253,12 +234,11 @@ export function ProcessSlide() {
   );
 }
 
-export function TestimonialsSlide({ isMobile }: { isMobile?: boolean }) {
-  const card = isMobile ? cardClass : cardDesktopClass;
+export function TestimonialsSlide() {
   return (
     <div className="mx-auto max-w-5xl">
       <Headline eyebrow="Recent Work & Reels" title="Moments Across Tamil Nadu" />
-      <div className="mx-auto mb-8 max-w-3xl border-y border-white/10 py-4 text-center sm:mb-10 sm:py-5">
+      <div className="mx-auto mb-6 hidden max-w-3xl border-y border-white/10 py-4 text-center [@media(min-height:760px)]:block">
         <p className="mb-3 text-[10px] font-light uppercase tracking-[0.3em] text-neutral-400 sm:text-[11px]">
           Featured Events
         </p>
@@ -273,23 +253,17 @@ export function TestimonialsSlide({ isMobile }: { isMobile?: boolean }) {
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
-        {FEATURED_WORK.map((item) => (
-          <figure key={item.name} className={`${card} flex flex-col p-5 sm:p-6`}>
-            <Film className="mb-4 h-4 w-4 text-amber-400/70" aria-hidden="true" />
-            <p className="flex-1 text-xs font-light leading-relaxed text-neutral-200 sm:text-sm">
-              {item.summary}
-            </p>
-            <figcaption className="mt-5 sm:mt-6">
-              <p className="text-sm font-light tracking-wide text-white">
-                {item.name}
-              </p>
-              <p className="mt-1 text-[10px] font-light uppercase tracking-[0.2em] text-neutral-400 sm:text-[11px]">
-                {item.detail}
-              </p>
-            </figcaption>
-          </figure>
-        ))}
+      <ClientVideoCards
+        stories={FEATURED_CLIENTS}
+        className="mx-auto grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4"
+      />
+      <div className="mt-5 text-center">
+        <Link
+          href="/work"
+          className="inline-block border border-white/30 px-6 py-3 text-xs font-light text-white hover:border-white"
+        >
+          Show more clients
+        </Link>
       </div>
       <p className="mt-5 text-center text-[11px] font-light tracking-wide text-neutral-300 sm:text-xs">
         Watch video client reviews on{" "}
@@ -367,7 +341,7 @@ export function TimelineSlideContent({ type, isMobile }: { type: TimelineSlideTy
     case "process":
       return <ProcessSlide />;
     case "testimonials":
-      return <TestimonialsSlide isMobile={isMobile} />;
+      return <TestimonialsSlide />;
     case "faq":
       return <FaqSlide isMobile={isMobile} />;
     case "cta":

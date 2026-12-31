@@ -50,7 +50,7 @@ export function CinematicVideoSection({
   const videoRef = useRef<HTMLVideoElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const maskRef = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion() === true;
 
   // Pins the section and syncs `videoSrc` playback to scroll progress.
   useScrollScrubVideo({

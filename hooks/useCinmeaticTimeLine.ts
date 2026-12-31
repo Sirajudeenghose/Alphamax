@@ -297,11 +297,15 @@ export function useCinematicTimeline({
       });
     };
 
-    primeAll().then(() => {
-      if (cancelled) return;
+    if (onFrameRequest) {
       bind();
-      void upgradeToBlob();
-    });
+    } else {
+      primeAll().then(() => {
+        if (cancelled) return;
+        bind();
+        void upgradeToBlob();
+      });
+    }
 
     return () => {
       cancelled = true;
