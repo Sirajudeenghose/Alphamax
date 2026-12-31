@@ -29,7 +29,7 @@ interface UseCinematicTimelineOptions {
   reduced: boolean;
   /** Crossfade half-width, in virtual seconds, around each clip boundary. */
   crossfadeWindow?: number;
-  /** How many virtual seconds a slide's copy takes to fade in/out on either side of [start, end]. */
+  /** How many virtual seconds a slide takes to fade in after `start` and fade out before `end`. */
   slideFadeMargin?: number;
   /** Minimum currentTime delta before a seek is issued — raise this on
    *  devices with slower decoders (mobile) to cut redundant seeks; the
@@ -83,7 +83,7 @@ export function useCinematicTimeline({
   slideElsRef,
   reduced,
   crossfadeWindow = 0.4,
-  slideFadeMargin = 1,
+  slideFadeMargin = 0.5,
   seekThreshold = 0.02,
   onFrameRequest,
 }: UseCinematicTimelineOptions) {
@@ -233,32 +233,41 @@ export function useCinematicTimeline({
             });
           }
 
-          // --- text slides: fade + drift as each one's slot passes ---
+          // --- text slides: fade + drift inside each slide's own slot so neighbors never overlap ---
           slides.forEach((slide, i) => {
             const el = slideElsRef.current[i];
             if (!el) return;
-            const fadeInFrom = slide.start - slideFadeMargin;
-            const fadeOutTo = slide.end + slideFadeMargin;
+            const slotDuration = Math.max(0, slide.end - slide.start);
+            const fade = Math.min(slideFadeMargin, slotDuration / 2);
+            const hasFadeIn = i > 0 && fade > 0;
+            const hasFadeOut = i < slides.length - 1 && fade > 0;
+            const fadeInEnd = hasFadeIn ? slide.start + fade : slide.start;
+            const fadeOutStart = hasFadeOut ? slide.end - fade : slide.end;
 
-            let opacity = 0;
-            let y = 24;
-            if (virtualTime >= slide.start && virtualTime <= slide.end) {
-              opacity = 1;
-              y = 0;
-            } else if (virtualTime > fadeInFrom && virtualTime < slide.start) {
-              const t = (virtualTime - fadeInFrom) / slideFadeMargin;
+            let opacity = 1;
+            let y = 0;
+            if (hasFadeIn && virtualTime <= slide.start) {
+              opacity = 0;
+              y = 24;
+            } else if (hasFadeIn && virtualTime < fadeInEnd) {
+              const t = (virtualTime - slide.start) / fade;
               opacity = t;
               y = 24 * (1 - t);
-            } else if (virtualTime > slide.end && virtualTime < fadeOutTo) {
-              const t = (virtualTime - slide.end) / slideFadeMargin;
+            } else if (hasFadeOut && virtualTime >= slide.end) {
+              opacity = 0;
+              y = -24;
+            } else if (hasFadeOut && virtualTime > fadeOutStart) {
+              const t = (virtualTime - fadeOutStart) / fade;
               opacity = 1 - t;
               y = -24 * t;
             }
 
+            const clampedOpacity = Math.min(1, Math.max(0, opacity));
             gsap.set(el, {
-              opacity: Math.min(1, Math.max(0, opacity)),
+              opacity: clampedOpacity,
               y,
-              pointerEvents: opacity > 0.6 ? "auto" : "none",
+              visibility: clampedOpacity > 0.001 ? "visible" : "hidden",
+              pointerEvents: clampedOpacity > 0.6 ? "auto" : "none",
             });
           });
       };
