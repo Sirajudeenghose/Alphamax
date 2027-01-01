@@ -502,7 +502,7 @@ export function AdminDashboard() {
                     onChange={(event) => setSecretInput(event.target.value)}
                     placeholder="Enter ADMIN_DASHBOARD_SECRET"
                     autoComplete="current-password"
-                    className="w-full border border-white/15 bg-black py-3 pl-10 pr-11 text-sm text-white placeholder:text-neutral-600 focus:border-amber-400/60 focus:outline-none"
+                    className="w-full border border-white/15 bg-black py-3 pl-10 pr-11 text-base text-white placeholder:text-neutral-600 focus:border-amber-400/60 focus:outline-none sm:text-sm"
                   />
                   <button
                     type="button"
@@ -685,7 +685,7 @@ export function AdminDashboard() {
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search name, phone, city, event…"
-              className="w-full border border-white/10 bg-neutral-950 py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-neutral-600 focus:border-amber-400/50 focus:outline-none"
+              className="w-full border border-white/10 bg-neutral-950 py-2.5 pl-10 pr-4 text-base text-white placeholder:text-neutral-600 focus:border-amber-400/50 focus:outline-none sm:text-sm"
             />
           </div>
 
@@ -1219,7 +1219,7 @@ export function AdminDashboard() {
                     onChange={(event) =>
                       setDraftStatus(event.target.value as EnquiryStatus)
                     }
-                    className="w-full border border-white/15 bg-black px-3.5 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                    className="w-full border border-white/15 bg-black px-3.5 py-2.5 text-base text-white focus:border-amber-400/60 focus:outline-none sm:text-sm"
                   >
                     {ENQUIRY_STATUSES.map((option) => (
                       <option
@@ -1246,7 +1246,7 @@ export function AdminDashboard() {
                     value={draftNotes}
                     onChange={(event) => setDraftNotes(event.target.value)}
                     placeholder="Quote sent, advance received, follow-up date…"
-                    className="w-full border border-white/15 bg-black p-3.5 text-sm text-white placeholder:text-neutral-600 focus:border-amber-400/60 focus:outline-none"
+                    className="w-full border border-white/15 bg-black p-3.5 text-base text-white placeholder:text-neutral-600 focus:border-amber-400/60 focus:outline-none sm:text-sm"
                   />
                 </div>
 

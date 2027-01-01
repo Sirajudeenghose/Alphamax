@@ -63,7 +63,7 @@ const sectionEyebrowClass =
   "text-[10px] font-light uppercase tracking-[0.28em] text-amber-300/85 sm:text-[11px]";
 
 const inputClass =
-  "w-full border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-sm font-light text-white placeholder:text-neutral-600 transition-colors focus:border-amber-400/60 focus:bg-white/[0.05] focus:outline-none focus:ring-1 focus:ring-amber-400/25";
+  "w-full border border-white/12 bg-white/[0.03] px-3.5 py-2.5 text-base font-light text-white placeholder:text-neutral-600 transition-colors focus:border-amber-400/60 focus:bg-white/[0.05] focus:outline-none focus:ring-1 focus:ring-amber-400/25 sm:text-sm";
 
 export function PackageEstimator() {
   const reduced = useReducedMotion();
@@ -428,7 +428,7 @@ export function PackageEstimator() {
         <aside
           id="estimate-summary"
           aria-label="Indicative estimate summary"
-          className="scroll-mt-6 lg:sticky lg:top-8 lg:col-span-5 print:col-span-12"
+          className="scroll-mt-24 lg:sticky lg:top-24 lg:col-span-5 print:col-span-12"
         >
           <div className="relative overflow-hidden border border-white/15 bg-neutral-950 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.65)] sm:p-7 print:border-neutral-300 print:bg-white print:text-black print:shadow-none">
             <div
@@ -626,7 +626,7 @@ export function PackageEstimator() {
       </div>
 
       {/* Mobile sticky summary bar */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-black/95 px-4 py-3 backdrop-blur-md lg:hidden print:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-black/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md lg:hidden print:hidden">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
           <div className="min-w-0">
             <span className="block text-[9px] font-light uppercase tracking-[0.24em] text-amber-300/90">
