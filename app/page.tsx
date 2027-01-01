@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { HeroSection } from "@/sections/HeroSection";
 import { CinematicTimeline } from "@/components/ui/cinmeaticTimeLine";
+import { TrustCoverageSection } from "@/sections/TrustCoverageSection";
 import { ContactSection } from "@/sections/ContactSection";
 
 export default function Home() {
@@ -35,6 +36,7 @@ export default function Home() {
       <ScrollProgress />
       <HeroSection />
       <CinematicTimeline />
+      <TrustCoverageSection />
       <ContactSection />
     </main>
   );
