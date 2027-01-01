@@ -232,7 +232,7 @@ export function SiteFooter() {
         </div>
 
         {/* Bottom legal bar */}
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 py-7 text-xs font-light text-neutral-500 sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/10 pb-24 pt-7 text-xs font-light text-neutral-500 sm:flex-row sm:items-center sm:pb-7">
           <p>
             ©{" "}
             <span suppressHydrationWarning>{new Date().getFullYear()}</span>{" "}
